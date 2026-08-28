@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZKY STORE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f4f4f4;color:#222;transition:.25s}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:15px 20px;background:#111;color:#fff}
+.logo{font-size:20px;font-weight:bold}.header-buttons{display:flex;gap:7px}
+.header-buttons button{border:0;border-radius:8px;padding:10px 12px;font-weight:bold}
+#themeBtn{background:#333;color:#fff;font-size:17px}#adminBtn{background:#444;color:#fff}#cartBtn{background:#fff;color:#111}
+.hero{min-height:430px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 20px;background:linear-gradient(135deg,#111,#383838);color:#fff}
+.hero h1{font-size:42px;margin-bottom:15px}.hero p{font-size:20px;color:#ddd;margin-bottom:25px}
+#shopBtn{border:0;border-radius:10px;padding:15px 30px;font-size:16px;font-weight:bold}
+.search{padding:30px 20px 10px;text-align:center}
+#searchInput{width:100%;max-width:620px;padding:15px 18px;border:1px solid #ddd;border-radius:12px;font-size:17px;outline:none}
+.products{padding:30px 20px 50px}.products h2{font-size:30px;margin-bottom:25px}
+#productList{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+.product{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,.08)}
+.product-image{height:180px;display:flex;align-items:center;justify-content:center;background:#e5e5e5;font-size:65px}
+.product-info{padding:16px}.product-info h3{font-size:18px;margin-bottom:10px}
+.price{font-size:19px;font-weight:bold;margin-bottom:6px}.stock{font-size:13px;color:#777;margin-bottom:14px}
+.addBtn{width:100%;padding:11px;border:0;border-radius:8px;background:#111;color:#fff;font-weight:bold}
+.addBtn:disabled{background:#999;cursor:not-allowed}.empty-products{padding:30px;text-align:center;color:#777}
+footer{background:#111;color:#fff;text-align:center;padding:35px 20px}footer p:first-child{font-size:18px;margin-bottom:10px}
+#cartPanel{position:fixed;top:0;right:-420px;width:370px;max-width:92%;height:100%;z-index:100;padding:22px;background:#fff;color:#222;box-shadow:-5px 0 25px rgba(0,0,0,.3);overflow-y:auto;transition:.3s}
+#cartPanel.open{right:0}.cartHeader{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+#closeCart{border:0;background:none;font-size:30px}.cartItem{padding:14px 0;border-bottom:1px solid #ddd}
+.cartItem strong{display:block;margin-bottom:5px}.removeBtn{margin-top:8px;padding:7px 11px;border:0;border-radius:6px}
+#cartTotal{margin-top:22px;font-size:20px;font-weight:bold}
+#checkoutBtn{width:100%;margin-top:15px;padding:13px;border:0;border-radius:8px;background:#111;color:#fff;font-weight:bold}
+#loginModal{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.72);align-items:center;justify-content:center;padding:20px}
+#loginModal.open{display:flex}.loginBox{width:100%;max-width:360px;padding:25px;background:#fff;color:#222;border-radius:14px}
+.loginBox h2{margin-bottom:20px}.loginBox input{width:100%;padding:13px;margin-bottom:10px;border:1px solid #ddd;border-radius:8px;font-size:15px}
+#loginSubmit,#loginCancel{width:100%;padding:12px;border:0;border-radius:8px;font-weight:bold}
+#loginSubmit{background:#111;color:#fff}#loginCancel{margin-top:8px;background:#ddd}
+#adminPanel{display:none;position:fixed;inset:0;z-index:150;background:#f4f4f4;color:#222;overflow-y:auto}
+#adminPanel.open{display:block}.adminHeader{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:15px 20px;background:#111;color:#fff}
+#adminClose{border:0;border-radius:7px;padding:9px 13px}.adminContent{padding:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.stat{background:#fff;padding:18px;border-radius:11px}.stat small{color:#777}.stat strong{display:block;margin-top:7px;font-size:23px}
+.adminBox{background:#fff;padding:20px;border-radius:11px;margin-bottom:20px}.adminBox h2{margin-bottom:15px}
+.adminBox input{width:100%;padding:12px;margin-bottom:9px;border:1px solid #ddd;border-radius:7px}
+#addProductBtn{width:100%;padding:12px;border:0;border-radius:8px;background:#111;color:#fff;font-weight:bold}
+.adminProduct{padding:13px;border:1px solid #ddd;border-radius:8px;margin-bottom:10px}
+.deleteProduct{margin-top:8px;padding:7px 11px;border:0;border-radius:6px;background:#111;color:#fff}
+body.dark{background:#121212;color:#fff}body.dark #searchInput{background:#1d1d1d;color:#fff;border-color:#444}
+body.dark .product{background:#1e1e1e}body.dark .product-image{background:#292929}body.dark .stock{color:#aaa}
+body.dark #cartPanel{background:#1e1e1e;color:#fff}body.dark .cartItem{border-color:#444}
+body.dark .removeBtn{background:#333;color:#fff}body.dark #adminPanel{background:#121212;color:#fff}
+body.dark .stat,body.dark .adminBox{background:#1e1e1e}body.dark .adminProduct{border-color:#444}
+body.dark .adminBox input{background:#222;color:#fff;border-color:#444}
+@media(max-width:600px){
+header{padding:14px 12px}.logo{font-size:16px}.header-buttons{gap:5px}
+.header-buttons button{padding:8px;font-size:11px}.hero{min-height:400px}.hero h1{font-size:32px}.hero p{font-size:17px}
+.products h2{font-size:27px}#productList{grid-template-columns:repeat(2,1fr);gap:12px}
+.product-image{height:135px;font-size:48px}.product-info{padding:12px}.product-info h3{font-size:15px}.price{font-size:16px}
+.stats{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">ZKY STORE 🛒</div>
+<div class="header-buttons">
+<button id="themeBtn">🌙</button>
+<button id="adminBtn">ADMIN</button>
+<button id="cartBtn">🛒 <span id="cartCount">0</span></button>
+</div>
+</header>
+
+<section class="hero">
+<h1>ZKY STORE</h1>
+<p>Belanja mudah, cepat, dan nyaman.</p>
+<button id="shopBtn">Belanja Sekarang</button>
+</section>
+
+<section class="search">
+<input id="searchInput" type="text" placeholder="🔍 Cari produk...">
+</section>
+
+<section class="products" id="products">
+<h2>🔥 Produk Terbaru</h2>
+<div id="productList"></div>
+</section>
+
+<footer>
+<p>© 2026 ZKY STORE</p>
+<p>Belanja dengan mudah dan nyaman.</p>
+</footer>
+
+<div id="cartPanel">
+<div class="cartHeader"><h2>🛒 Keranjang</h2><button id="closeCart">×</button></div>
+<div id="cartItems"></div>
+<div id="cartTotal">Total: Rp0</div>
+<button id="checkoutBtn">Checkout</button>
+</div>
+
+<div id="loginModal">
+<div class="loginBox">
+<h2>🔐 Login Admin</h2>
+<input id="username" type="text" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button id="loginSubmit">Login</button>
+<button id="loginCancel">Batal</button>
+</div>
+</div>
+
+<div id="adminPanel">
+<div class="adminHeader"><h2>⚙️ ZKY ADMIN</h2><button id="adminClose">Keluar</button></div>
+<div class="adminContent">
+
+<div class="stats">
+<div class="stat"><small>Produk</small><strong id="productStat">0</strong></div>
+<div class="stat"><small>Pesanan</small><strong id="orderStat">0</strong></div>
+<div class="stat"><small>Pendapatan</small><strong>Rp<span id="revenueStat">0</span></strong></div>
+</div>
+
+<div class="adminBox">
+<h2>➕ Tambah Produk</h2>
+<input id="newName" type="text" placeholder="Nama produk">
+<input id="newPrice" type="number" placeholder="Harga">
+<input id="newStock" type="number" placeholder="Stok">
+<input id="newEmoji" type="text" placeholder="Emoji contoh: 👕">
+<button id="addProductBtn">Tambah Produk</button>
+</div>
+
+<div class="adminBox">
+<h2>📦 Kelola Produk</h2>
+<div id="adminProducts"></div>
+</div>
+
+<div class="adminBox">
+<h2>🛍️ Pesanan</h2>
+<div id="adminOrders"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+"use strict";
+
+const DEFAULT_PRODUCTS=[
+{id:1,name:"Hoodie Black",price:150000,stock:10,emoji:"👕"},
+{id:2,name:"T-Shirt Oversize",price:85000,stock:15,emoji:"👚"},
+{id:3,name:"Sneakers",price:350000,stock:8,emoji:"👟"},
+{id:4,name:"Topi",price:50000,stock:20,emoji:"🧢"}
+];
+
+function loadArray(key,fallback){
+try{
+const value=JSON.parse(localStorage.getItem(key));
+return Array.isArray(value)?value:fallback;
+}catch(e){return fallback}
+}
+
+let products=loadArray("zky_products",JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)));
+if(products.length===0) products=JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+
+let cart=loadArray("zky_cart",[]);
+let orders=loadArray("zky_orders",[]);
+
+function saveData(){
+localStorage.setItem("zky_products",JSON.stringify(products));
+localStorage.setItem("zky_cart",JSON.stringify(cart));
+localStorage.setItem("zky_orders",JSON.stringify(orders));
+}
+
+function rupiah(n){
+return Number(n||0).toLocaleString("id-ID");
+}
+
+function renderProducts(){
+const list=document.getElementById("productList");
+list.innerHTML="";
+
+if(products.length===0){
+list.innerHTML='<div class="empty-products">Produk belum tersedia.</div>';
+return;
+}
+
+products.forEach(function(product){
+const card=document.createElement("div");
+card.className="product";
+
+const image=document.createElement("div");
+image.className="product-image";
+image.textContent=product.emoji||"📦";
+
+const info=document.createElement("div");
+info.className="product-info";
+
+const title=document.createElement("h3");
+title.textContent=product.name;
+
+const price=document.createElement("div");
+price.className="price";
+price.textContent="Rp"+rupiah(product.price);
+
+const stock=document.createElement("div");
+stock.className="stock";
+stock.textContent="Stok: "+product.stock;
+
+const btn=document.createElement("button");
+btn.className="addBtn";
+btn.textContent=product.stock>0?"+ Keranjang":"Stok Habis";
+btn.disabled=product.stock<=0;
+btn.addEventListener("click",function(){addToCart(product.id)});
+
+info.append(title,price,stock,btn);
+card.append(image,info);
+list.appendChild(card);
+});
+}
+
+function addToCart(id){
+const product=products.find(p=>p.id===id);
+if(!product)return;
+if(product.stock<=0){alert("Stok produk habis.");return;}
+
+product.stock--;
+cart.push({id:product.id,name:product.name,price:Number(product.price)});
+saveData();
+renderProducts();
+renderCart();
+}
+
+function renderCart(){
+const box=document.getElementById("cartItems");
+document.getElementById("cartCount").textContent=cart.length;
+box.innerHTML="";
+
+if(cart.length===0){
+box.innerHTML="<p>Keranjang masih kosong.</p>";
+document.getElementById("cartTotal").textContent="Total: Rp0";
+return;
+}
+
+let total=0;
+
+cart.forEach(function(item,index){
+total+=Number(item.price);
+
+const div=document.createElement("div");
+div.className="cartItem";
+
+const name=document.createElement("strong");
+name.textContent=item.name;
+
+const price=document.createElement("p");
+price.textContent="Rp"+rupiah(item.price);
+
+const remove=document.createElement("button");
+remove.className="removeBtn";
+remove.textContent="Hapus";
+remove.addEventListener("click",function(){removeFromCart(index)});
+
+div.append(name,price,remove);
+box.appendChild(div);
+});
+
+document.getElementById("cartTotal").textContent="Total: Rp"+rupiah(total);
+}
+
+function removeFromCart(index){
+const item=cart[index];
+if(!item)return;
+
+const product=products.find(p=>p.id===item.id);
+if(product)product.stock++;
+
+cart.splice(index,1);
+saveData();
+renderProducts();
+renderCart();
+}
+
+document.getElementById("cartBtn").addEventListener("click",function(){
+document.getElementById("cartPanel").classList.add("open");
+});
+
+document.getElementById("closeCart").addEventListener("click",function(){
+document.getElementById("cartPanel").classList.remove("open");
+});
+
+document.getElementById("checkoutBtn").addEventListener("click",function(){
+if(cart.length===0){alert("Keranjang masih kosong.");return;}
+
+let total=0;
+cart.forEach(item=>total+=Number(item.price));
+
+orders.push({
+id:Date.now(),
+date:new Date().toLocaleString("id-ID"),
+items:JSON.parse(JSON.stringify(cart)),
+total:total
+});
+
+cart=[];
+saveData();
+renderCart();
+renderProducts();
+renderAdmin();
+alert("Checkout berhasil! 🎉\nTotal: Rp"+rupiah(total));
+});
+
+document.getElementById("searchInput").addEventListener("input",function(){
+const keyword=this.value.trim().toLowerCase();
+
+document.querySelectorAll(".product").forEach(function(card){
+const name=card.querySelector("h3").textContent.toLowerCase();
+card.style.display=name.includes(keyword)?"":"none";
+});
+});
+
+document.getElementById("shopBtn").addEventListener("click",function(){
+document.getElementById("products").scrollIntoView({behavior:"smooth"});
+});
+
+const themeBtn=document.getElementById("themeBtn");
+
+function updateTheme(){
+const dark=document.body.classList.contains("dark");
+themeBtn.textContent=dark?"☀️":"🌙";
+}
+
+if(localStorage.getItem("zky_theme")==="dark"){
+document.body.classList.add("dark");
+}
+updateTheme();
+
+themeBtn.addEventListener("click",function(){
+document.body.classList.toggle("dark");
+localStorage.setItem(
+"zky_theme",
+document.body.classList.contains("dark")?"dark":"light"
+);
+updateTheme();
+});
+
+document.getElementById("adminBtn").addEventListener("click",function(){
+document.getElementById("loginModal").classList.add("open");
+});
+
+document.getElementById("loginCancel").addEventListener("click",function(){
+document.getElementById("loginModal").classList.remove("open");
+});
+
+document.getElementById("loginSubmit").addEventListener("click",function(){
+const username=document.getElementById("username").value.trim();
+const password=document.getElementById("password").value;
+
+if(username==="admin" && password==="12345"){
+document.getElementById("loginModal").classList.remove("open");
+document.getElementById("adminPanel").classList.add("open");
+renderAdmin();
+}else{
+alert("Username atau password salah!");
+}
+});
+
+document.getElementById("password").addEventListener("keydown",function(e){
+if(e.key==="Enter")document.getElementById("loginSubmit").click();
+});
+
+document.getElementById("adminClose").addEventListener("click",function(){
+document.getElementById("adminPanel").classList.remove("open");
+});
+
+document.getElementById("addProductBtn").addEventListener("click",function(){
+const name=document.getElementById("newName").value.trim();
+const price=Number(document.getElementById("newPrice").value);
+const stock=Number(document.getElementById("newStock").value);
+const emoji=document.getElementById("newEmoji").value.trim()||"📦";
+
+if(!name||price<=0||stock<0){
+alert("Isi nama, harga, dan stok dengan benar.");
+return;
+}
+
+products.push({
+id:Date.now(),
+name:name,
+price:price,
+stock:stock,
+emoji:emoji
+});
+
+saveData();
+renderProducts();
+renderAdmin();
+
+document.getElementById("newName").value="";
+document.getElementById("newPrice").value="";
+document.getElementById("newStock").value="";
+document.getElementById("newEmoji").value="";
+
+alert("Produk berhasil ditambahkan! 🔥");
+});
+
+function renderAdmin(){
+document.getElementById("productStat").textContent=products.length;
+document.getElementById("orderStat").textContent=orders.length;
+
+let revenue=0;
+orders.forEach(order=>revenue+=Number(order.total||0));
+document.getElementById("revenueStat").textContent=rupiah(revenue);
+
+renderAdminProducts();
+renderAdminOrders();
+}
+
+function renderAdminProducts(){
+const box=document.getElementById("adminProducts");
+box.innerHTML="";
+
+if(products.length===0){
+box.innerHTML="<p>Belum ada produk.</p>";
+return;
+}
+
+products.forEach(function(product){
+const div=document.createElement("div");
+div.className="adminProduct";
+
+const title=document.createElement("strong");
+title.textContent=(product.emoji||"📦")+" "+product.name;
+
+const price=document.createElement("p");
+price.textContent="Harga: Rp"+rupiah(product.price);
+
+const stock=document.createElement("p");
+stock.textContent="Stok: "+product.stock;
+
+const del=document.createElement("button");
+del.className="deleteProduct";
+del.textContent="Hapus Produk";
+del.addEventListener("click",function(){
+if(!confirm('Hapus produk "'+product.name+'"?'))return;
+products=products.filter(p=>p.id!==product.id);
+saveData();
+renderProducts();
+renderAdmin();
+});
+
+div.append(title,price,stock,del);
+box.appendChild(div);
+});
+}
+
+function renderAdminOrders(){
+const box=document.getElementById("adminOrders");
+box.innerHTML="";
+
+if(orders.length===0){
+box.innerHTML="<p>Belum ada pesanan.</p>";
+return;
+}
+
+[...orders].reverse().forEach(function(order){
+const div=document.createElement("div");
+div.className="adminProduct";
+
+const title=document.createElement("strong");
+title.textContent="Pesanan #"+order.id;
+
+const date=document.createElement("p");
+date.textContent=order.date;
+
+const list=document.createElement("ul");
+list.style.margin="10px 0 10px 20px";
+
+order.items.forEach(function(item){
+const li=document.createElement("li");
+li.textContent=item.name+" - Rp"+rupiah(item.price);
+list.appendChild(li);
+});
+
+const total=document.createElement("strong");
+total.textContent="Total: Rp"+rupiah(order.total);
+
+div.append(title,date,list,total);
+box.appendChild(div);
+});
+}
+
+saveData();
+renderProducts();
+renderCart();
+renderAdmin();
+</script>
+</body>
+</html>
